@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% import "_filters.html" as filters_ui %}
+{% block title %}{{ t("market_data") }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("filters") }}</h2></div>
+  <form class="filters" method="get" action="/market">
+    <input type="hidden" name="lang" value="{{ lang }}">
+    {{ filters_ui.text_input("q", t("text_search"), filters.get("q"), "DELL / Trump") }}
+    {{ filters_ui.text_input("ticker", t("ticker"), filters.get("ticker"), "DELL") }}
+    <div class="filter-actions">
+      <button type="submit">{{ t("apply") }}</button>
+      <a href="/market?lang={{ lang }}">{{ t("reset") }}</a>
+    </div>
+  </form>
+  <p class="hint">{{ t("market_auxiliary_hint") }}</p>
+  <table>
+    <thead>
+      <tr>
+        <th>{{ t("ticker") }}</th>
+        <th>{{ t("entity") }}</th>
+        <th>{{ t("price") }}</th>
+        <th>{{ t("change_pct") }}</th>
+        <th>{{ t("volume") }}</th>
+        <th>{{ t("provider") }}</th>
+        <th>{{ t("market_time") }}</th>
+        <th>{{ t("collected") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in snapshots %}
+      <tr>
+        <td>{{ item.ticker }}</td>
+        <td>{{ item.entity or "-" }}</td>
+        <td>{{ "%.2f"|format(item.price) if item.price is not none else "-" }}</td>
+        <td>
+          <span class="status {{ 'success' if item.change_pct and item.change_pct >= 0 else 'failed' }}">
+            {{ "%+.2f%%"|format(item.change_pct) if item.change_pct is not none else "-" }}
+          </span>
+        </td>
+        <td>{{ item.volume or "-" }}</td>
+        <td>{{ item.provider }}</td>
+        <td>{{ item.market_date or "-" }} {{ item.market_time or "" }}</td>
+        <td><time class="timestamp" title="{{ fmt_dt_title(item.fetched_at) }}">{{ fmt_dt(item.fetched_at) }}</time></td>
+      </tr>
+      {% endfor %}
+      {% if not snapshots %}
+      <tr><td colspan="8" class="muted">-</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

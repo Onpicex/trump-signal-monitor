@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% import "_filters.html" as filters_ui %}
+{% block title %}{{ t("jobs") }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header">
+    <h2>{{ t("job_history") }}</h2>
+  </div>
+  <form class="filters" method="get" action="/jobs">
+    <input type="hidden" name="lang" value="{{ lang }}">
+    {{ filters_ui.text_input("collector", t("collector"), filters.get("collector"), "sec_edgar") }}
+    {{ filters_ui.select_input("status", t("status"), filters.get("status"), [("success", ts("success")), ("failed", ts("failed"))], t("all")) }}
+    <div class="filter-actions">
+      <button type="submit">{{ t("apply") }}</button>
+      <a href="/jobs?lang={{ lang }}">{{ t("reset") }}</a>
+    </div>
+  </form>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>{{ t("collector") }}</th>
+        <th>{{ t("status") }}</th>
+        <th>{{ t("run_started") }}</th>
+        <th>{{ t("run_finished") }}</th>
+        <th>{{ t("duration") }}</th>
+        <th>{{ t("items_found") }}</th>
+        <th>{{ t("items_created") }}</th>
+        <th>{{ t("error") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for job in jobs %}
+      <tr>
+        <td>{{ job.id }}</td>
+        <td>{{ job.collector_name }}</td>
+        <td><span class="status {{ job.status }}">{{ ts(job.status) }}</span></td>
+        <td><time class="timestamp" title="{{ fmt_dt_title(job.started_at) }}">{{ fmt_dt(job.started_at) }}</time></td>
+        <td><time class="timestamp" title="{{ fmt_dt_title(job.finished_at) }}">{{ fmt_dt(job.finished_at) }}</time></td>
+        <td><span class="duration">{{ fmt_duration(job.duration_ms) }}</span></td>
+        <td>{{ job.items_found }}</td>
+        <td>{{ job.items_created }}</td>
+        <td class="muted">{{ job.error_message or "" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ t("settings") }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header">
+    <h2>{{ t("configuration") }}</h2>
+    <form method="post" action="/api/telegram/test">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit">{{ t("test_telegram") }}</button>
+    </form>
+  </div>
+  {% if request.query_params.get("telegram_test") == "sent" %}
+  <p class="notice success">{{ t("telegram_test_sent") }}</p>
+  {% elif request.query_params.get("telegram_test") == "failed" %}
+  <p class="notice failed">{{ t("telegram_test_failed") }}</p>
+  {% endif %}
+  <table>
+    <thead><tr><th>{{ t("integration") }}</th><th>{{ t("status") }}</th><th>{{ t("value") }}</th></tr></thead>
+    <tbody>
+      {% for key, value in config_status.items() %}
+      <tr>
+        <td>{{ t(key) }}</td>
+        {% if value is boolean %}
+        <td><span class="status {{ 'success' if value else 'failed' }}">{{ t("configured") if value else t("not_configured") }}</span></td>
+        <td class="muted">-</td>
+        {% else %}
+        <td>-</td>
+        <td>{{ value }}</td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

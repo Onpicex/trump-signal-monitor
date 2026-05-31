@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ t("collectors") }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header">
+    <h2>{{ t("collectors") }}</h2>
+    <form method="post" action="/api/collectors/run-all">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit">{{ t("run_all") }}</button>
+    </form>
+  </div>
+  <p class="hint">{{ t("manual_run_hint") }}</p>
+  <table>
+    <thead>
+      <tr><th>{{ t("name") }}</th><th>{{ t("status") }}</th><th>{{ t("started") }}</th><th>{{ t("finished") }}</th><th>{{ t("duration") }}</th><th>{{ t("found") }}</th><th>{{ t("created") }}</th><th>{{ t("error") }}</th><th>{{ t("run") }}</th></tr>
+    </thead>
+    <tbody>
+      {% for row in collectors %}
+      <tr>
+        <td>{{ row.collector_name }}</td>
+        <td><span class="status {{ row.status }}">{{ ts(row.status) }}</span></td>
+        <td><time class="timestamp" title="{{ fmt_dt_title(row.started_at) }}">{{ fmt_dt(row.started_at) }}</time></td>
+        <td><time class="timestamp" title="{{ fmt_dt_title(row.finished_at) }}">{{ fmt_dt(row.finished_at) }}</time></td>
+        <td><span class="duration">{{ fmt_duration(row.duration_ms) }}</span></td>
+        <td>{{ row.items_found }}</td>
+        <td>{{ row.items_created }}</td>
+        <td class="muted">{{ row.error_message or "" }}</td>
+        <td>
+          <form method="post" action="/api/collectors/{{ row.collector_name }}/run">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit">{{ t("run") }}</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% import "_filters.html" as filters_ui %}
+{% block title %}{{ t("discovery_page") }}{% endblock %}
+{% block content %}
+<section class="stats-grid">
+  <a class="metric" href="/discovery?lang={{ lang }}"><span>{{ t("total") }}</span><strong>{{ stats.total }}</strong></a>
+  <a class="metric" href="/discovery?lang={{ lang }}&status=active"><span>{{ t("needs_confirmation") }}</span><strong>{{ stats.active }}</strong></a>
+  <a class="metric" href="/discovery?lang={{ lang }}"><span>{{ t("validated_discovery") }}</span><strong>{{ stats.validated }}</strong></a>
+  <a class="metric" href="/discovery?lang={{ lang }}"><span>{{ t("legacy_unvalidated") }}</span><strong>{{ stats.legacy_unvalidated }}</strong></a>
+  <a class="metric" href="/discovery?lang={{ lang }}"><span>{{ t("rejected") }}</span><strong>{{ stats.rejected }}</strong></a>
+  <a class="metric" href="/discovery?lang={{ lang }}&status=confirmed"><span>{{ t("confirmed") }}</span><strong>{{ stats.confirmed }}</strong></a>
+  <a class="metric" href="#candidate-logs"><span>{{ t("candidate_logs") }}</span><strong>{{ stats.candidate_logs }}</strong></a>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("discovery_tools") }}</h2></div>
+  {% if request.query_params.get("test") == "done" %}
+  <p class="notice success">{{ t("manual_test_completed") }} {{ request.query_params.get("matches") or 0 }}</p>
+  {% elif request.query_params.get("test") == "empty" %}
+  <p class="notice failed">{{ t("manual_test_empty") }}</p>
+  {% endif %}
+  {% if request.query_params.get("reprocess") == "done" %}
+  <p class="notice success">{{ t("reprocess_completed") }} {{ t("scanned") }} {{ request.query_params.get("scanned") or 0 }} / {{ t("created_signals") }} {{ request.query_params.get("created") or 0 }}</p>
+  {% endif %}
+  {% if request.query_params.get("legacy_validation") == "done" %}
+  <p class="notice success">{{ t("legacy_validation_completed") }} {{ t("scanned") }} {{ request.query_params.get("scanned") or 0 }} / {{ t("passed") }} {{ request.query_params.get("passed") or 0 }} / {{ t("rejected") }} {{ request.query_params.get("rejected") or 0 }} / {{ t("needs_review") }} {{ request.query_params.get("needs_review") or 0 }}</p>
+  {% endif %}
+  <form class="filters" method="post" action="/api/discovery/test?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="wide-field">
+      <span>{{ t("manual_test_text") }}</span>
+      <textarea name="text" rows="3" placeholder="I met with the CEO of Palantir Technologies. NASDAQ: PLTR"></textarea>
+    </label>
+    <div class="filter-actions"><button type="submit">{{ t("run_test") }}</button></div>
+  </form>
+  <form class="filters compact-filters" method="post" action="/api/discovery/reprocess?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label><span>{{ t("reprocess_limit") }}</span><input type="number" name="limit" value="1000" min="1" max="5000"></label>
+    <div class="filter-actions"><button class="secondary" type="submit">{{ t("reprocess_history") }}</button></div>
+  </form>
+  <form class="filters compact-filters" method="post" action="/api/discovery/validate-legacy?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label><span>{{ t("legacy_validation_limit") }}</span><input type="number" name="limit" value="500" min="1" max="2000"></label>
+    <div class="filter-actions"><button class="secondary" type="submit">{{ t("validate_legacy_discovery") }}</button></div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("filters") }}</h2></div>
+  <form class="filters" method="get" action="/discovery">
+    <input type="hidden" name="lang" value="{{ lang }}">
+    {{ filters_ui.text_input("q", t("text_search"), filters.get("q"), "Palantir / PLTR") }}
+    {{ filters_ui.text_input("ticker", t("ticker"), filters.get("ticker"), "PLTR") }}
+    {{ filters_ui.select_input("status", t("status"), filters.get("status"), [("active", t("needs_confirmation")), ("confirmed", t("confirmed"))], t("all")) }}
+    <div class="filter-actions">
+      <button type="submit">{{ t("apply") }}</button>
+      <a href="/discovery?lang={{ lang }}">{{ t("reset") }}</a>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("discovered_entities") }}</h2></div>
+  <table>
+    <thead>
+      <tr>
+        <th>{{ t("company") }}</th>
+        <th>{{ t("ticker") }}</th>
+        <th>{{ t("aliases") }}</th>
+        <th>{{ t("ceos") }}</th>
+        <th>{{ t("sector") }}</th>
+        <th>{{ t("status") }}</th>
+        <th>{{ t("validation") }}</th>
+        <th>{{ t("signals") }}</th>
+        <th>{{ t("legacy_signals") }}</th>
+        <th>{{ t("latest_quote") }}</th>
+        <th>{{ t("last_seen") }}</th>
+        <th>{{ t("actions") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr class="{{ 'is-disabled' if item.status in ['ignored', 'disabled'] else '' }}">
+        <td>
+          <input class="inline-input" form="discovery-confirm-{{ item.id }}" required type="text" name="company" value="{{ item.entity }}">
+          {% if item.is_managed %}
+          <div><span class="badge success">{{ t("already_managed") }}</span></div>
+          {% endif %}
+        </td>
+        <td><input class="inline-input ticker-input" form="discovery-confirm-{{ item.id }}" type="text" name="ticker" value="{{ item.ticker or '' }}"></td>
+        <td><input class="inline-input" form="discovery-confirm-{{ item.id }}" type="text" name="aliases" value=""></td>
+        <td><input class="inline-input" form="discovery-confirm-{{ item.id }}" type="text" name="ceos" value=""></td>
+        <td><input class="inline-input" form="discovery-confirm-{{ item.id }}" type="text" name="sector" value=""></td>
+        <td><span class="status {{ item.status }}">{{ ts(item.status) }}</span></td>
+        <td><span class="status {{ item.context_validation_status }}">{{ ts(item.context_validation_status) }}</span></td>
+        <td>
+          {{ item.signal_count }}
+          {% if item.latest_signal_id %}
+          <div><a href="/signals/{{ item.latest_signal_id }}?lang={{ lang }}">{{ t("latest_signal") }}</a></div>
+          {% endif %}
+        </td>
+        <td>{{ item.legacy_signal_count }}</td>
+        <td class="preview">{{ item.latest_quote or item.reason }}</td>
+        <td><time class="timestamp" title="{{ fmt_dt_title(item.last_seen_at) }}">{{ fmt_dt(item.last_seen_at) }}</time></td>
+        <td class="row-actions">
+          <button form="discovery-confirm-{{ item.id }}" type="submit">{{ t("confirm_entity") }}</button>
+          {% if item.status == "ignored" %}
+          <button class="secondary" form="discovery-status-{{ item.id }}-active" type="submit">{{ t("enable") }}</button>
+          {% else %}
+          <button class="secondary danger" form="discovery-status-{{ item.id }}-ignored" type="submit">{{ t("ignore") }}</button>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% for item in items %}
+  <form id="discovery-confirm-{{ item.id }}" method="post" action="/api/discovery/{{ item.id }}/confirm?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  </form>
+  <form id="discovery-status-{{ item.id }}-ignored" method="post" action="/api/discovery/{{ item.id }}/status?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="status" value="ignored">
+  </form>
+  <form id="discovery-status-{{ item.id }}-active" method="post" action="/api/discovery/{{ item.id }}/status?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="status" value="active">
+  </form>
+  {% endfor %}
+</section>
+
+<section class="panel" id="candidate-logs">
+  <div class="panel-header"><h2>{{ t("candidate_logs") }}</h2></div>
+  <form class="filters" method="get" action="/discovery#candidate-logs">
+    <input type="hidden" name="lang" value="{{ lang }}">
+    {{ filters_ui.text_input("log_q", t("text_search"), filters.get("log_q"), "PLTR / no_match") }}
+    {{ filters_ui.select_input("log_status", t("status"), filters.get("log_status"), [("accepted", ts("accepted")), ("accepted_existing", ts("accepted_existing")), ("test_candidate", ts("test_candidate")), ("test_no_match", ts("test_no_match")), ("test_skipped", ts("test_skipped")), ("no_match", ts("no_match")), ("skipped", ts("skipped"))], t("all")) }}
+    <div class="filter-actions">
+      <button type="submit">{{ t("apply") }}</button>
+      <a href="/discovery?lang={{ lang }}#candidate-logs">{{ t("reset") }}</a>
+    </div>
+  </form>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>{{ t("status") }}</th>
+        <th>{{ t("entity") }}</th>
+        <th>{{ t("ticker") }}</th>
+        <th>{{ t("match_text") }}</th>
+        <th>{{ t("reason") }}</th>
+        <th>{{ t("source") }}</th>
+        <th>{{ t("raw_item") }}</th>
+        <th>{{ t("preview") }}</th>
+        <th>{{ t("created") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td>{{ log.id }}</td>
+        <td><span class="status {{ log.status }}">{{ ts(log.status) }}</span></td>
+        <td>{{ log.entity or "-" }}</td>
+        <td>{{ log.ticker or "-" }}</td>
+        <td>{{ log.match_text or "-" }}</td>
+        <td>{{ log.reason }}</td>
+        <td>{{ log.source or "-" }}</td>
+        <td>{% if log.raw_item_id %}<a href="/raw-items/{{ log.raw_item_id }}?lang={{ lang }}">{{ log.raw_item_id }}</a>{% else %}-{% endif %}</td>
+        <td class="preview">{{ log.text_preview or "" }}</td>
+        <td><time class="timestamp" title="{{ fmt_dt_title(log.created_at) }}">{{ fmt_dt(log.created_at) }}</time></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

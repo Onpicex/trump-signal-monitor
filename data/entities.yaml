@@ -1,0 +1,57 @@
+entities:
+  - company: Dell Technologies Inc.
+    ticker: DELL
+    aliases:
+      - Dell
+      - Dell computer
+      - Dell Technologies
+    ceos:
+      - Michael Dell
+    sector: Technology Hardware
+
+  - company: NVIDIA Corporation
+    ticker: NVDA
+    aliases:
+      - Nvidia
+      - NVIDIA
+      - Blackwell
+    ceos:
+      - Jensen Huang
+    sector: Semiconductors
+
+  - company: Apple Inc.
+    ticker: AAPL
+    aliases:
+      - Apple
+      - iPhone
+      - iPad
+    ceos:
+      - Tim Cook
+    sector: Consumer Electronics
+
+  - company: Tesla, Inc.
+    ticker: TSLA
+    aliases:
+      - Tesla
+      - Cybertruck
+    ceos:
+      - Elon Musk
+    sector: Automobiles
+
+  - company: Intel Corporation
+    ticker: INTC
+    aliases:
+      - Intel
+    ceos:
+      - Lip-Bu Tan
+    sector: Semiconductors
+
+  - company: Trump Media & Technology Group Corp.
+    ticker: DJT
+    aliases:
+      - Trump Media
+      - Truth Social
+    ceos:
+      - Devin Nunes
+    sector: Media
+

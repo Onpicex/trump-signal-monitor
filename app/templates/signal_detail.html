@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}{{ t("signal_detail") }}{% endblock %}
+{% block content %}
+{% if signal %}
+<section class="panel detail">
+  <dl>
+    <dt>{{ t("level") }}</dt><dd><span class="level level-{{ signal.level | lower }}">{{ signal.level }}</span></dd>
+    <dt>{{ t("entity") }}</dt><dd>{{ signal.entity }}</dd>
+    <dt>{{ t("ticker") }}</dt><dd>{{ signal.ticker or "-" }}</dd>
+    <dt>{{ t("speaker") }}</dt><dd>{{ signal.speaker or "-" }}</dd>
+    <dt>{{ t("source") }}</dt><dd>{{ signal.source }}</dd>
+    <dt>{{ t("verification") }}</dt><dd><span class="status {{ signal.verification_status }}">{{ ts(signal.verification_status) }}</span></dd>
+    <dt>{{ t("validation") }}</dt><dd><span class="status {{ signal.context_validation_status }}">{{ ts(signal.context_validation_status) }}</span></dd>
+    <dt>{{ t("reason") }}</dt><dd>{{ signal.rule_reason }}</dd>
+    <dt>{{ t("signal_type") }}</dt>
+    <dd>
+      {% if signal.is_crypto_signal %}
+      <span class="badge crypto">{{ t("crypto_asset") }}</span>
+      {% elif signal.is_discovery_signal %}
+      <span class="badge discovery">{{ t("discovery_needs_confirmation") }}</span>
+      {% else %}
+      <span class="badge">{{ t("managed_entity") }}</span>
+      {% endif %}
+    </dd>
+    <dt>{{ t("telegram") }}</dt><dd><span class="status {{ signal.telegram_status }}">{{ ts(signal.telegram_status) }}</span></dd>
+    <dt>{{ t("link") }}</dt>
+    <dd>
+      {% if signal.source_url %}
+      <a href="{{ signal.source_url }}" target="_blank" rel="noreferrer">{{ signal.source_url }}</a>
+      {% else %}
+      -
+      {% endif %}
+    </dd>
+    <dt>{{ t("actions") }}</dt>
+    <dd>
+      <form method="post" action="/api/alerts/{{ signal.id }}/resend?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit">{{ t("resend") }}</button>
+      </form>
+    </dd>
+  </dl>
+  <h2>{{ t("quote") }}</h2>
+  <pre>{{ signal.quote }}</pre>
+</section>
+
+{% if raw_item %}
+<section class="panel detail">
+  <h2>{{ t("raw_item") }}</h2>
+  <dl>
+    <dt>ID</dt><dd><a href="/raw-items/{{ raw_item.id }}?lang={{ lang }}">{{ raw_item.id }}</a></dd>
+    <dt>{{ t("source") }}</dt><dd>{{ raw_item.source }}</dd>
+    <dt>{{ t("title") }}</dt><dd>{{ raw_item.title }}</dd>
+    <dt>{{ t("author") }}</dt><dd>{{ raw_item.author or "-" }}</dd>
+    <dt>{{ t("speaker") }}</dt><dd>{{ raw_item.speaker or "-" }}</dd>
+    <dt>{{ t("published") }}</dt><dd><time class="timestamp" title="{{ fmt_dt_title(raw_item.published_at) }}">{{ fmt_dt(raw_item.published_at) }}</time></dd>
+    <dt>{{ t("collected") }}</dt><dd><time class="timestamp" title="{{ fmt_dt_title(raw_item.collected_at) }}">{{ fmt_dt(raw_item.collected_at) }}</time></dd>
+    <dt>{{ t("link") }}</dt>
+    <dd>
+      {% if raw_item.url %}
+      <a href="{{ raw_item.url }}" target="_blank" rel="noreferrer">{{ raw_item.url }}</a>
+      {% else %}
+      -
+      {% endif %}
+    </dd>
+  </dl>
+  <h2>{{ t("full_text") }}</h2>
+  <pre>{{ raw_item.text }}</pre>
+</section>
+{% endif %}
+
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("validation") }}</h2></div>
+  <table>
+    <thead>
+      <tr>
+        <th>{{ t("match_text") }}</th>
+        <th>{{ t("candidate_type") }}</th>
+        <th>{{ t("validator") }}</th>
+        <th>{{ t("decision") }}</th>
+        <th>{{ t("confidence") }}</th>
+        <th>{{ t("reason") }}</th>
+        <th>{{ t("evidence") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in candidate_validations %}
+      <tr>
+        <td><a href="/candidates?lang={{ lang }}&q={{ item.match_text }}">{{ item.match_text }}</a></td>
+        <td><span class="badge neutral">{{ ts(item.candidate_type) }}</span></td>
+        <td>{{ item.validator or "-" }}</td>
+        <td>{{ ts(item.decision) if item.decision else "-" }}</td>
+        <td>{{ "%.2f"|format(item.confidence) if item.confidence is not none else "-" }}</td>
+        <td class="preview">{{ item.reason or "-" }}</td>
+        <td class="preview">{{ item.evidence or item.context or "-" }}</td>
+      </tr>
+      {% endfor %}
+      {% if not candidate_validations %}
+      <tr><td colspan="7" class="muted">{{ t("no_validation_records") }}</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("matched_mentions") }}</h2></div>
+  <table>
+    <thead><tr><th>{{ t("entity") }}</th><th>{{ t("ticker") }}</th><th>{{ t("match_text") }}</th><th>{{ t("match_type") }}</th></tr></thead>
+    <tbody>
+      {% for mention in mentions %}
+      <tr>
+        <td>{{ mention.entity }}</td>
+        <td>{{ mention.ticker or "-" }}</td>
+        <td>{{ mention.match_text }}</td>
+        <td>{{ mention.match_type }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("related_watchlist") }}</h2></div>
+  <table>
+    <thead><tr><th>{{ t("entity") }}</th><th>{{ t("ticker") }}</th><th>{{ t("reason") }}</th><th>{{ t("source") }}</th><th>{{ t("last_seen") }}</th></tr></thead>
+    <tbody>
+      {% for item in related_watchlist %}
+      <tr>
+        <td>{{ item.entity }}</td>
+        <td>{{ item.ticker or "-" }}</td>
+        <td>{{ item.reason }}</td>
+        <td>
+          {% if item.source_url %}
+          <a href="{{ item.source_url }}" target="_blank" rel="noreferrer">{{ item.source }}</a>
+          {% else %}
+          {{ item.source }}
+          {% endif %}
+        </td>
+        <td><time class="timestamp" title="{{ fmt_dt_title(item.last_seen_at) }}">{{ fmt_dt(item.last_seen_at) }}</time></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("delivery_history") }}</h2></div>
+  <table>
+    <thead><tr><th>{{ t("channel") }}</th><th>{{ t("status") }}</th><th>{{ t("sent") }}</th><th>{{ t("preview") }}</th><th>{{ t("error") }}</th></tr></thead>
+    <tbody>
+      {% for alert in signal_alerts %}
+      <tr>
+        <td>{{ alert.channel }}</td>
+        <td><span class="status {{ alert.status }}">{{ ts(alert.status) }}</span></td>
+        <td><time class="timestamp" title="{{ fmt_dt_title(alert.sent_at) }}">{{ fmt_dt(alert.sent_at) }}</time></td>
+        <td class="preview">{{ alert.message_preview or "" }}</td>
+        <td class="muted">{{ alert.error_message or "" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("evidence_snapshots") }}</h2></div>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>{{ t("snapshot_type") }}</th>
+        <th>{{ t("snapshot_created") }}</th>
+        <th>{{ t("snapshot_content") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for snapshot in evidence_snapshots %}
+      <tr>
+        <td>{{ snapshot.id }}</td>
+        <td><span class="badge neutral">{{ snapshot.snapshot_type }}</span></td>
+        <td><time class="timestamp" title="{{ fmt_dt_title(snapshot.created_at) }}">{{ fmt_dt(snapshot.created_at) }}</time></td>
+        <td class="preview">{{ snapshot.content or "" }}</td>
+      </tr>
+      {% endfor %}
+      {% if not evidence_snapshots %}
+      <tr><td colspan="4" class="muted">-</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</section>
+{% else %}
+<section class="panel"><p>{{ t("signal_not_found") }}</p></section>
+{% endif %}
+{% endblock %}

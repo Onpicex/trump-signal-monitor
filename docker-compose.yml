@@ -1,0 +1,11 @@
+services:
+  trump-signal-monitor:
+    build: .
+    container_name: trump-signal-monitor
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${DASHBOARD_BIND_HOST:-127.0.0.1}:${DASHBOARD_HOST_PORT:-8080}:8080"
+    volumes:
+      - ./runtime:/app/runtime

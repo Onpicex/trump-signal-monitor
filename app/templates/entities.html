@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% import "_filters.html" as filters_ui %}
+{% block title %}{{ t("entities_page") }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("filters") }}</h2></div>
+  <form class="filters" method="get" action="/entities">
+    <input type="hidden" name="lang" value="{{ lang }}">
+    {{ filters_ui.text_input("q", t("text_search"), filters.get("q"), "Dell / Michael Dell") }}
+    {{ filters_ui.text_input("ticker", t("ticker"), filters.get("ticker"), "DELL") }}
+    {{ filters_ui.select_input("status", t("status"), filters.get("status"), [("active", ts("active")), ("disabled", ts("disabled"))], t("all")) }}
+    <div class="filter-actions">
+      <button type="submit">{{ t("apply") }}</button>
+      <a href="/entities?lang={{ lang }}">{{ t("reset") }}</a>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("add_entity") }}</h2></div>
+  <form class="filters" method="post" action="/api/entities?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label><span>{{ t("company") }}</span><input required type="text" name="company" placeholder="Dell Technologies Inc."></label>
+    <label><span>{{ t("ticker") }}</span><input type="text" name="ticker" placeholder="DELL"></label>
+    <label><span>{{ t("aliases") }}</span><input type="text" name="aliases" placeholder="Dell, Dell computer"></label>
+    <label><span>{{ t("ceos") }}</span><input type="text" name="ceos" placeholder="Michael Dell"></label>
+    <label><span>{{ t("sector") }}</span><input type="text" name="sector" placeholder="Technology Hardware"></label>
+    <label><span>{{ t("status") }}</span><select name="status"><option value="active">active</option><option value="disabled">disabled</option></select></label>
+    <div class="filter-actions"><button type="submit">{{ t("save") }}</button></div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("managed_entities") }}</h2></div>
+  <table>
+    <thead><tr><th>{{ t("company") }}</th><th>{{ t("ticker") }}</th><th>{{ t("aliases") }}</th><th>{{ t("ceos") }}</th><th>{{ t("sector") }}</th><th>{{ t("status") }}</th><th>{{ t("last_seen") }}</th><th>{{ t("actions") }}</th></tr></thead>
+    <tbody>
+      {% for entity in entities %}
+      <tr class="{{ 'is-disabled' if entity.status == 'disabled' else '' }}">
+        <td><input class="inline-input" form="entity-form-{{ entity.id }}" required type="text" name="company" value="{{ entity.company }}"></td>
+        <td><input class="inline-input ticker-input" form="entity-form-{{ entity.id }}" type="text" name="ticker" value="{{ entity.ticker or '' }}"></td>
+        <td><input class="inline-input" form="entity-form-{{ entity.id }}" type="text" name="aliases" value="{{ entity.aliases or '' }}"></td>
+        <td><input class="inline-input" form="entity-form-{{ entity.id }}" type="text" name="ceos" value="{{ entity.ceos or '' }}"></td>
+        <td><input class="inline-input" form="entity-form-{{ entity.id }}" type="text" name="sector" value="{{ entity.sector or '' }}"></td>
+        <td>
+          <select class="inline-input" form="entity-form-{{ entity.id }}" name="status">
+            <option value="active" {% if entity.status == "active" %}selected{% endif %}>active</option>
+            <option value="disabled" {% if entity.status == "disabled" %}selected{% endif %}>disabled</option>
+          </select>
+        </td>
+        <td><time class="timestamp" title="{{ fmt_dt_title(entity.updated_at) }}">{{ fmt_dt(entity.updated_at) }}</time></td>
+        <td class="row-actions">
+          <button form="entity-form-{{ entity.id }}" type="submit">{{ t("save") }}</button>
+          {% if entity.status == "active" %}
+          <button class="secondary danger" form="entity-status-form-{{ entity.id }}" type="submit">{{ t("disable") }}</button>
+          {% else %}
+          <button class="secondary" form="entity-status-form-{{ entity.id }}" type="submit">{{ t("enable") }}</button>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% for entity in entities %}
+  <form id="entity-form-{{ entity.id }}" method="post" action="/api/entities/{{ entity.id }}?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  </form>
+  <form id="entity-status-form-{{ entity.id }}" method="post" action="/api/entities/{{ entity.id }}/status?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="status" value="{{ 'disabled' if entity.status == 'active' else 'active' }}">
+  </form>
+  {% endfor %}
+</section>
+{% endblock %}

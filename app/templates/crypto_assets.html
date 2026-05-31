@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% import "_filters.html" as filters_ui %}
+{% block title %}{{ t("crypto_assets_page") }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("filters") }}</h2></div>
+  <form class="filters" method="get" action="/crypto-assets">
+    <input type="hidden" name="lang" value="{{ lang }}">
+    {{ filters_ui.text_input("q", t("text_search"), filters.get("q"), "Bitcoin / stablecoin") }}
+    {{ filters_ui.text_input("symbol", t("symbol"), filters.get("symbol"), "BTC") }}
+    {{ filters_ui.select_input("status", t("status"), filters.get("status"), [("active", ts("active")), ("disabled", ts("disabled"))], t("all")) }}
+    <div class="filter-actions">
+      <button type="submit">{{ t("apply") }}</button>
+      <a href="/crypto-assets?lang={{ lang }}">{{ t("reset") }}</a>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("add_crypto_asset") }}</h2></div>
+  <form class="filters" method="post" action="/api/crypto-assets?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label><span>{{ t("asset") }}</span><input required type="text" name="asset" placeholder="Bitcoin"></label>
+    <label><span>{{ t("symbol") }}</span><input type="text" name="symbol" placeholder="BTC"></label>
+    <label><span>{{ t("aliases") }}</span><input type="text" name="aliases" placeholder="Bitcoin, bitcoins"></label>
+    <label><span>{{ t("category") }}</span><input type="text" name="category" placeholder="Cryptocurrency"></label>
+    <label><span>{{ t("status") }}</span><select name="status"><option value="active">{{ ts("active") }}</option><option value="disabled">{{ ts("disabled") }}</option></select></label>
+    <div class="filter-actions"><button type="submit">{{ t("save") }}</button></div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("crypto_assets_page") }}</h2></div>
+  <table>
+    <thead><tr><th>{{ t("asset") }}</th><th>{{ t("symbol") }}</th><th>{{ t("aliases") }}</th><th>{{ t("category") }}</th><th>{{ t("status") }}</th><th>{{ t("last_seen") }}</th><th>{{ t("actions") }}</th></tr></thead>
+    <tbody>
+      {% for asset in assets %}
+      <tr class="{{ 'is-disabled' if asset.status == 'disabled' else '' }}">
+        <td><input class="inline-input" form="asset-form-{{ asset.id }}" required type="text" name="asset" value="{{ asset.asset }}"></td>
+        <td><input class="inline-input ticker-input" form="asset-form-{{ asset.id }}" type="text" name="symbol" value="{{ asset.symbol or '' }}"></td>
+        <td><input class="inline-input" form="asset-form-{{ asset.id }}" type="text" name="aliases" value="{{ asset.aliases or '' }}"></td>
+        <td><input class="inline-input" form="asset-form-{{ asset.id }}" type="text" name="category" value="{{ asset.category or '' }}"></td>
+        <td>
+          <select class="inline-input" form="asset-form-{{ asset.id }}" name="status">
+            <option value="active" {% if asset.status == "active" %}selected{% endif %}>{{ ts("active") }}</option>
+            <option value="disabled" {% if asset.status == "disabled" %}selected{% endif %}>{{ ts("disabled") }}</option>
+          </select>
+        </td>
+        <td><time class="timestamp" title="{{ fmt_dt_title(asset.updated_at) }}">{{ fmt_dt(asset.updated_at) }}</time></td>
+        <td class="row-actions">
+          <button form="asset-form-{{ asset.id }}" type="submit">{{ t("save") }}</button>
+          {% if asset.status == "active" %}
+          <button class="secondary danger" form="asset-status-form-{{ asset.id }}" type="submit">{{ t("disable") }}</button>
+          {% else %}
+          <button class="secondary" form="asset-status-form-{{ asset.id }}" type="submit">{{ t("enable") }}</button>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% for asset in assets %}
+  <form id="asset-form-{{ asset.id }}" method="post" action="/api/crypto-assets/{{ asset.id }}?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  </form>
+  <form id="asset-status-form-{{ asset.id }}" method="post" action="/api/crypto-assets/{{ asset.id }}/status?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="status" value="{{ 'disabled' if asset.status == 'active' else 'active' }}">
+  </form>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% import "_filters.html" as filters_ui %}
+{% block title %}{{ t("watchlist") }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("filters") }}</h2></div>
+  <form class="filters" method="get" action="/watchlist">
+    <input type="hidden" name="lang" value="{{ lang }}">
+    {{ filters_ui.text_input("q", t("text_search"), filters.get("q"), "Dell / SEC") }}
+    {{ filters_ui.text_input("ticker", t("ticker"), filters.get("ticker"), "DELL") }}
+    {{ filters_ui.select_input("status", t("status"), filters.get("status"), [("active", ts("active")), ("disabled", ts("disabled")), ("removed", ts("removed"))], t("all")) }}
+    {{ filters_ui.select_input("discovery", t("discovery_filter"), filters.get("discovery"), [("yes", t("yes")), ("no", t("no"))], t("all")) }}
+    <div class="filter-actions">
+      <button type="submit">{{ t("apply") }}</button>
+      <a href="/watchlist?lang={{ lang }}">{{ t("reset") }}</a>
+    </div>
+  </form>
+  <table>
+    <thead><tr><th>{{ t("entity") }}</th><th>{{ t("ticker") }}</th><th>{{ t("signal_type") }}</th><th>{{ t("reason_added") }}</th><th>{{ t("source") }}</th><th>{{ t("first_seen") }}</th><th>{{ t("last_seen") }}</th><th>{{ t("status") }}</th><th>{{ t("actions") }}</th></tr></thead>
+    <tbody>
+      {% for item in watchlist %}
+      <tr class="{{ 'is-disabled' if item.status in ['disabled', 'removed', 'ignored'] else '' }}">
+        <td>{{ item.entity }}</td>
+        <td>{{ item.ticker or "-" }}</td>
+        <td>{% if item.is_discovery_item %}<span class="badge discovery">{{ t("discovery") }}</span>{% else %}<span class="badge">{{ t("auxiliary") }}</span>{% endif %}</td>
+        <td>{{ item.reason }}</td>
+        <td>
+          {% if item.source_url %}
+          <a href="{{ item.source_url }}" target="_blank" rel="noreferrer">{{ item.source }}</a>
+          {% else %}
+          {{ item.source }}
+          {% endif %}
+        </td>
+        <td><time class="timestamp" title="{{ fmt_dt_title(item.first_seen_at) }}">{{ fmt_dt(item.first_seen_at) }}</time></td>
+        <td><time class="timestamp" title="{{ fmt_dt_title(item.last_seen_at) }}">{{ fmt_dt(item.last_seen_at) }}</time></td>
+        <td><span class="status {{ item.status }}">{{ ts(item.status) }}</span></td>
+        <td class="row-actions">
+          {% if item.status == "active" %}
+          <form method="post" action="/api/watchlist/{{ item.id }}/status?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="status" value="disabled">
+            <button class="secondary" type="submit">{{ t("disable") }}</button>
+          </form>
+          <form method="post" action="/api/watchlist/{{ item.id }}/status?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="status" value="removed">
+            <button class="secondary danger" type="submit">{{ t("remove") }}</button>
+          </form>
+          {% else %}
+          <form method="post" action="/api/watchlist/{{ item.id }}/status?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="status" value="active">
+            <button class="secondary" type="submit">{{ t("enable") }}</button>
+          </form>
+          {% if item.status != "removed" %}
+          <form method="post" action="/api/watchlist/{{ item.id }}/status?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="status" value="removed">
+            <button class="secondary danger" type="submit">{{ t("remove") }}</button>
+          </form>
+          {% endif %}
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

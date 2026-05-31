@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="{{ lang }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ t("app_name") }}</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="side-nav">
+        <a class="brand" href="/?lang={{ lang }}" aria-label="{{ t("overview") }}">
+          <span class="brand-mark">TS</span>
+          <span>
+            <strong>{{ t("app_name") }}</strong>
+            <small>{{ t("signal_desk") }}</small>
+          </span>
+        </a>
+        <nav class="nav-stack" aria-label="{{ t("app_name") }}">
+          <div class="nav-section">
+            <span class="nav-section-title">{{ t("nav_monitor") }}</span>
+            <a class="{{ 'active' if request.url.path == '/' else '' }}" href="/?lang={{ lang }}">{{ t("overview") }}</a>
+            <a class="{{ 'active' if request.url.path.startswith('/collectors') else '' }}" href="/collectors?lang={{ lang }}">{{ t("collectors") }}</a>
+            <a class="{{ 'active' if request.url.path.startswith('/raw-items') else '' }}" href="/raw-items?lang={{ lang }}">{{ t("raw_items") }}</a>
+            <a class="{{ 'active' if request.url.path.startswith('/market') else '' }}" href="/market?lang={{ lang }}">{{ t("market_data") }}</a>
+          </div>
+          <div class="nav-section">
+            <span class="nav-section-title">{{ t("nav_judgment") }}</span>
+            <a class="{{ 'active' if request.url.path.startswith('/signals') else '' }}" href="/signals?lang={{ lang }}">{{ t("signals") }}</a>
+            <a class="{{ 'active' if request.url.path.startswith('/candidates') else '' }}" href="/candidates?lang={{ lang }}">{{ t("candidates_page") }}</a>
+            <a class="{{ 'active' if request.url.path.startswith('/discovery') else '' }}" href="/discovery?lang={{ lang }}">{{ t("discovery_page") }}</a>
+            <a class="{{ 'active' if request.url.path.startswith('/watchlist') else '' }}" href="/watchlist?lang={{ lang }}">{{ t("watchlist") }}</a>
+            <a class="{{ 'active' if request.url.path.startswith('/crypto-assets') else '' }}" href="/crypto-assets?lang={{ lang }}">{{ t("crypto_assets_page") }}</a>
+            <a class="{{ 'active' if request.url.path.startswith('/blacklist') else '' }}" href="/blacklist?lang={{ lang }}">{{ t("entity_blacklist") }}</a>
+            <a class="{{ 'active' if request.url.path.startswith('/alerts') else '' }}" href="/alerts?lang={{ lang }}">{{ t("alerts") }}</a>
+          </div>
+          <div class="nav-section">
+            <span class="nav-section-title">{{ t("nav_system") }}</span>
+            <a class="{{ 'active' if request.url.path.startswith('/jobs') else '' }}" href="/jobs?lang={{ lang }}">{{ t("jobs") }}</a>
+            <a class="{{ 'active' if request.url.path.startswith('/entities') else '' }}" href="/entities?lang={{ lang }}">{{ t("entities_page") }}</a>
+            <a class="{{ 'active' if request.url.path.startswith('/settings') else '' }}" href="/settings?lang={{ lang }}">{{ t("settings") }}</a>
+          </div>
+        </nav>
+      </aside>
+
+      <div class="workspace">
+        <header class="pagebar">
+          <div>
+            <div class="eyebrow">{{ t("signal_desk") }}</div>
+            <h1>{% block title %}Dashboard{% endblock %}</h1>
+          </div>
+          <div class="page-actions">
+            <span class="live-indicator"><span></span>{{ t("monitoring_live") }}</span>
+            <span class="language-switch">
+              {{ t("language") }}:
+              <a href="{{ request.url.path }}?lang=zh">{{ t("chinese") }}</a>
+              <a href="{{ request.url.path }}?lang=en">{{ t("english") }}</a>
+            </span>
+          </div>
+        </header>
+        <main>
+          {% block content %}{% endblock %}
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

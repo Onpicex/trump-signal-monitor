@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% import "_filters.html" as filters_ui %}
+{% block title %}{{ t("alerts") }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("filters") }}</h2></div>
+  <form class="filters" method="get" action="/alerts">
+    <input type="hidden" name="lang" value="{{ lang }}">
+    {{ filters_ui.text_input("q", t("text_search"), filters.get("q"), "DELL / failed") }}
+    {{ filters_ui.select_input("status", t("status"), filters.get("status"), [("sent", ts("sent")), ("failed", ts("failed")), ("not_configured", ts("not_configured"))], t("all")) }}
+    <div class="filter-actions">
+      <button type="submit">{{ t("apply") }}</button>
+      <a href="/alerts?lang={{ lang }}">{{ t("reset") }}</a>
+    </div>
+  </form>
+  {% if request.query_params.get("resend") == "sent" %}
+  <p class="notice success">{{ t("alert_resend_sent") }}</p>
+  {% elif request.query_params.get("resend") == "failed" %}
+  <p class="notice failed">{{ t("alert_resend_failed") }}</p>
+  {% endif %}
+  <table>
+    <thead><tr><th>ID</th><th>{{ t("signal") }}</th><th>{{ t("channel") }}</th><th>{{ t("status") }}</th><th>{{ t("sent") }}</th><th>{{ t("preview") }}</th><th>{{ t("error") }}</th><th>{{ t("actions") }}</th></tr></thead>
+    <tbody>
+      {% for alert in alerts %}
+      <tr>
+        <td>{{ alert.id }}</td>
+        <td><a href="/signals/{{ alert.signal_id }}?lang={{ lang }}">{{ alert.level }} {{ alert.ticker or "" }}</a></td>
+        <td>{{ alert.channel }}</td>
+        <td><span class="status {{ alert.status }}">{{ ts(alert.status) }}</span></td>
+        <td><time class="timestamp" title="{{ fmt_dt_title(alert.sent_at) }}">{{ fmt_dt(alert.sent_at) }}</time></td>
+        <td class="preview">{{ alert.message_preview or "" }}</td>
+        <td class="muted">{{ alert.error_message or "" }}</td>
+        <td>
+          <form method="post" action="/api/alerts/{{ alert.signal_id }}/resend?lang={{ lang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit">{{ t("resend") }}</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

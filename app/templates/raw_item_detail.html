@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ t("raw_item_detail") }}{% endblock %}
+{% block content %}
+{% if raw_item %}
+<section class="panel detail">
+  <dl>
+    <dt>ID</dt><dd>{{ raw_item.id }}</dd>
+    <dt>{{ t("source") }}</dt><dd>{{ raw_item.source }}</dd>
+    <dt>{{ t("source_id") }}</dt><dd>{{ raw_item.source_id }}</dd>
+    <dt>{{ t("title") }}</dt><dd>{{ raw_item.title or "-" }}</dd>
+    <dt>{{ t("author") }}</dt><dd>{{ raw_item.author or "-" }}</dd>
+    <dt>{{ t("speaker") }}</dt><dd>{{ raw_item.speaker or "-" }}</dd>
+    <dt>{{ t("processing_status") }}</dt><dd><span class="status {{ raw_item.processing_status }}">{{ ts(raw_item.processing_status) }}</span></dd>
+    <dt>{{ t("published") }}</dt><dd><time class="timestamp" title="{{ fmt_dt_title(raw_item.published_at) }}">{{ fmt_dt(raw_item.published_at) }}</time></dd>
+    <dt>{{ t("collected") }}</dt><dd><time class="timestamp" title="{{ fmt_dt_title(raw_item.collected_at) }}">{{ fmt_dt(raw_item.collected_at) }}</time></dd>
+    <dt>{{ t("link") }}</dt>
+    <dd>
+      {% if raw_item.url %}
+      <a href="{{ raw_item.url }}" target="_blank" rel="noreferrer">{{ raw_item.url }}</a>
+      {% else %}
+      -
+      {% endif %}
+    </dd>
+  </dl>
+  <h2>{{ t("full_text") }}</h2>
+  <pre>{{ raw_item.text or "" }}</pre>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("related_signals") }}</h2></div>
+  <table>
+    <thead><tr><th>ID</th><th>{{ t("level") }}</th><th>{{ t("entity") }}</th><th>{{ t("ticker") }}</th><th>{{ t("trump") }}</th><th>{{ t("signal_type") }}</th><th>{{ t("telegram") }}</th></tr></thead>
+    <tbody>
+      {% for signal in signals %}
+      <tr>
+        <td><a href="/signals/{{ signal.id }}?lang={{ lang }}">{{ signal.id }}</a></td>
+        <td><span class="level level-{{ signal.level | lower }}">{{ signal.level }}</span></td>
+        <td>{{ signal.entity }}</td>
+        <td>{{ signal.ticker or "-" }}</td>
+        <td><span class="badge {{ 'yes' if signal.is_trump_personal_signal else 'no' }}">{{ t("yes") if signal.is_trump_personal_signal else t("no") }}</span></td>
+        <td>{% if signal.is_crypto_signal %}<span class="badge crypto">{{ t("crypto_asset") }}</span>{% elif signal.is_discovery_signal %}<span class="badge discovery">{{ t("discovery") }}</span>{% else %}<span class="badge">{{ t("managed_entity") }}</span>{% endif %}</td>
+        <td><span class="status {{ signal.telegram_status }}">{{ ts(signal.telegram_status) }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("matched_mentions") }}</h2></div>
+  <table>
+    <thead><tr><th>{{ t("entity") }}</th><th>{{ t("ticker") }}</th><th>{{ t("match_text") }}</th><th>{{ t("match_type") }}</th></tr></thead>
+    <tbody>
+      {% for mention in mentions %}
+      <tr>
+        <td>{{ mention.entity }}</td>
+        <td>{{ mention.ticker or "-" }}</td>
+        <td>{{ mention.match_text }}</td>
+        <td>{{ mention.match_type }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel detail">
+  <h2>{{ t("raw_json") }}</h2>
+  <pre>{{ raw_item.raw_json or "{}" }}</pre>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("evidence_snapshots") }}</h2></div>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>{{ t("snapshot_type") }}</th>
+        <th>{{ t("snapshot_created") }}</th>
+        <th>{{ t("snapshot_content") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for snapshot in evidence_snapshots %}
+      <tr>
+        <td>{{ snapshot.id }}</td>
+        <td><span class="badge neutral">{{ snapshot.snapshot_type }}</span></td>
+        <td><time class="timestamp" title="{{ fmt_dt_title(snapshot.created_at) }}">{{ fmt_dt(snapshot.created_at) }}</time></td>
+        <td class="preview">{{ snapshot.content or "" }}</td>
+      </tr>
+      {% endfor %}
+      {% if not evidence_snapshots %}
+      <tr><td colspan="4" class="muted">-</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</section>
+{% else %}
+<section class="panel"><p class="hint">{{ t("raw_item_not_found") }}</p></section>
+{% endif %}
+{% endblock %}

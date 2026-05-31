@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% import "_filters.html" as filters_ui %}
+{% block title %}{{ t("signals") }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("filters") }}</h2></div>
+  <form class="filters" method="get" action="/signals">
+    <input type="hidden" name="lang" value="{{ lang }}">
+    {{ filters_ui.text_input("q", t("text_search"), filters.get("q"), "quote / url") }}
+    {{ filters_ui.select_input("level", t("level"), filters.get("level"), [("S", "S"), ("A", "A"), ("B", "B"), ("C", "C")], t("all")) }}
+    {{ filters_ui.text_input("source", t("source"), filters.get("source"), "sec_edgar") }}
+    {{ filters_ui.text_input("ticker", t("ticker"), filters.get("ticker"), "DELL") }}
+    {{ filters_ui.text_input("entity", t("entity"), filters.get("entity"), "Dell") }}
+    {{ filters_ui.select_input("trump", t("trump_filter"), filters.get("trump"), [("yes", t("yes")), ("no", t("no"))], t("all")) }}
+    {{ filters_ui.select_input("discovery", t("discovery_filter"), filters.get("discovery"), [("yes", t("yes")), ("no", t("no"))], t("all")) }}
+    {{ filters_ui.select_input("kind", t("signal_kind"), filters.get("kind"), [("crypto", t("crypto_asset"))], t("all")) }}
+    <div class="filter-actions">
+      <button type="submit">{{ t("apply") }}</button>
+      <a href="/signals?lang={{ lang }}">{{ t("reset") }}</a>
+    </div>
+  </form>
+  <table>
+    <thead><tr><th>ID</th><th>{{ t("level") }}</th><th>{{ t("entity") }}</th><th>{{ t("ticker") }}</th><th>{{ t("trump") }}</th><th>{{ t("signal_type") }}</th><th>{{ t("source") }}</th><th>{{ t("verification") }}</th><th>{{ t("validation") }}</th><th>{{ t("telegram") }}</th></tr></thead>
+    <tbody>
+      {% for signal in signals %}
+      <tr>
+        <td><a href="/signals/{{ signal.id }}?lang={{ lang }}">{{ signal.id }}</a></td>
+        <td><span class="level level-{{ signal.level | lower }}">{{ signal.level }}</span></td>
+        <td>
+          {{ signal.entity }}
+          {% if signal.is_crypto_signal %}
+          <div><span class="badge crypto">{{ t("crypto_asset") }}</span></div>
+          {% elif signal.is_discovery_signal %}
+          <div><span class="badge discovery">{{ t("discovery_needs_confirmation") }}</span></div>
+          {% endif %}
+        </td>
+        <td>{{ signal.ticker or "-" }}</td>
+        <td><span class="badge {{ 'yes' if signal.is_trump_personal_signal else 'no' }}">{{ t("yes") if signal.is_trump_personal_signal else t("no") }}</span></td>
+        <td>{% if signal.is_crypto_signal %}<span class="badge crypto">{{ t("crypto_asset") }}</span>{% elif signal.is_discovery_signal %}<span class="badge discovery">{{ t("discovery") }}</span>{% else %}<span class="badge">{{ t("managed_entity") }}</span>{% endif %}</td>
+        <td>{{ signal.source }}</td>
+        <td><span class="status {{ signal.verification_status }}">{{ ts(signal.verification_status) }}</span></td>
+        <td><span class="status {{ signal.context_validation_status }}">{{ ts(signal.context_validation_status) }}</span></td>
+        <td><span class="status {{ signal.telegram_status }}">{{ ts(signal.telegram_status) }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

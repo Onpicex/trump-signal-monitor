@@ -1,0 +1,18 @@
+{% macro text_input(name, label, value="", placeholder="") -%}
+  <label>
+    <span>{{ label }}</span>
+    <input type="text" name="{{ name }}" value="{{ value or '' }}" placeholder="{{ placeholder }}">
+  </label>
+{%- endmacro %}
+
+{% macro select_input(name, label, value, options, all_label) -%}
+  <label>
+    <span>{{ label }}</span>
+    <select name="{{ name }}">
+      <option value="">{{ all_label }}</option>
+      {% for option_value, option_label in options %}
+      <option value="{{ option_value }}" {% if value == option_value %}selected{% endif %}>{{ option_label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+{%- endmacro %}

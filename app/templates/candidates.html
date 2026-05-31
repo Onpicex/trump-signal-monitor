@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% import "_filters.html" as filters_ui %}
+{% block title %}{{ t("candidates_page") }}{% endblock %}
+{% block content %}
+<section class="stats-grid">
+  <a class="metric" href="/candidates?lang={{ lang }}"><span>{{ t("total") }}</span><strong>{{ stats.total }}</strong></a>
+  <a class="metric" href="/candidates?lang={{ lang }}&status=pending"><span>{{ t("pending") }}</span><strong>{{ stats.pending }}</strong></a>
+  <a class="metric" href="/candidates?lang={{ lang }}&status=passed"><span>{{ t("passed") }}</span><strong>{{ stats.passed }}</strong></a>
+  <a class="metric" href="/candidates?lang={{ lang }}&status=rejected"><span>{{ t("rejected") }}</span><strong>{{ stats.rejected }}</strong></a>
+  <a class="metric" href="/candidates?lang={{ lang }}&status=needs_review"><span>{{ t("needs_review") }}</span><strong>{{ stats.needs_review }}</strong></a>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("filters") }}</h2></div>
+  <form class="filters" method="get" action="/candidates">
+    <input type="hidden" name="lang" value="{{ lang }}">
+    {{ filters_ui.text_input("q", t("text_search"), filters.get("q"), "Dell / reason / evidence") }}
+    {{ filters_ui.text_input("ticker", t("ticker"), filters.get("ticker"), "DELL") }}
+    {{ filters_ui.select_input("status", t("status"), filters.get("status"), [("pending", t("pending")), ("passed", t("passed")), ("rejected", t("rejected")), ("needs_review", t("needs_review"))], t("all")) }}
+    <div class="filter-actions">
+      <button type="submit">{{ t("apply") }}</button>
+      <a href="/candidates?lang={{ lang }}">{{ t("reset") }}</a>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("signal_candidates") }}</h2></div>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>{{ t("entity") }}</th>
+        <th>{{ t("ticker") }}</th>
+        <th>{{ t("match_text") }}</th>
+        <th>{{ t("candidate_type") }}</th>
+        <th>{{ t("status") }}</th>
+        <th>{{ t("decision") }}</th>
+        <th>{{ t("confidence") }}</th>
+        <th>{{ t("reason") }}</th>
+        <th>{{ t("evidence") }}</th>
+        <th>{{ t("source") }}</th>
+        <th>{{ t("generated_signal") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in candidates %}
+      <tr>
+        <td>{{ item.id }}</td>
+        <td>{{ item.entity }}</td>
+        <td>{{ item.ticker or "-" }}</td>
+        <td>{{ item.match_text }}</td>
+        <td><span class="badge neutral">{{ ts(item.candidate_type) }}</span></td>
+        <td><span class="status {{ item.status }}">{{ ts(item.status) }}</span></td>
+        <td>{{ ts(item.decision) if item.decision else "-" }}</td>
+        <td>{{ "%.2f"|format(item.confidence) if item.confidence is not none else "-" }}</td>
+        <td class="preview">{{ item.reason or "-" }}</td>
+        <td class="preview">{{ item.evidence or item.context or "-" }}</td>
+        <td>{{ item.source }}</td>
+        <td>
+          {% if item.signal_id %}
+          <a href="/signals/{{ item.signal_id }}?lang={{ lang }}">{{ item.signal_id }}</a>
+          {% else %}
+          -
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

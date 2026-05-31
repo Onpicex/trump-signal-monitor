@@ -1,0 +1,84 @@
+assets:
+  - asset: Bitcoin
+    symbol: BTC
+    aliases:
+      - Bitcoin
+      - bitcoins
+    category: Cryptocurrency
+
+  - asset: Ethereum
+    symbol: ETH
+    aliases:
+      - Ethereum
+      - Ether
+    category: Cryptocurrency
+
+  - asset: XRP
+    symbol: XRP
+    aliases:
+      - XRP
+      - Ripple
+    category: Cryptocurrency
+
+  - asset: Dogecoin
+    symbol: DOGE
+    aliases:
+      - Dogecoin
+    category: Cryptocurrency
+
+  - asset: Solana
+    symbol: SOL
+    aliases:
+      - Solana
+    category: Cryptocurrency
+
+  - asset: Cardano
+    symbol: ADA
+    aliases:
+      - Cardano
+    category: Cryptocurrency
+
+  - asset: Binance Coin
+    symbol: BNB
+    aliases:
+      - Binance Coin
+      - BNB
+    category: Cryptocurrency
+
+  - asset: Tether
+    symbol: USDT
+    aliases:
+      - Tether
+      - USDT
+    category: Stablecoin
+
+  - asset: USD Coin
+    symbol: USDC
+    aliases:
+      - USD Coin
+      - USDC
+    category: Stablecoin
+
+  - asset: Stablecoins
+    symbol: STABLECOIN
+    aliases:
+      - stablecoin
+      - stablecoins
+    category: Crypto Topic
+
+  - asset: Crypto Assets
+    symbol: CRYPTO
+    aliases:
+      - crypto
+      - cryptocurrency
+      - cryptocurrencies
+      - crypto asset
+      - crypto assets
+      - digital asset
+      - digital assets
+      - virtual currency
+      - virtual currencies
+      - decentralized finance
+      - DeFi
+      - blockchain
+    category: Crypto Topic

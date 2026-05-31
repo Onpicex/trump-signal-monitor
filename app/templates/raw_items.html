@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% import "_filters.html" as filters_ui %}
+{% block title %}{{ t("raw_items") }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header"><h2>{{ t("filters") }}</h2></div>
+  <form class="filters" method="get" action="/raw-items">
+    <input type="hidden" name="lang" value="{{ lang }}">
+    {{ filters_ui.text_input("q", t("text_search"), filters.get("q"), "Dell / DELL / White House") }}
+    {{ filters_ui.text_input("source", t("source"), filters.get("source"), "sec_edgar") }}
+    {{ filters_ui.text_input("entity", t("entity"), filters.get("entity"), "Dell") }}
+    {{ filters_ui.select_input("status", t("processing_status"), filters.get("status"), [("new", ts("new")), ("processed", ts("processed")), ("failed", ts("failed"))], t("all")) }}
+    <div class="filter-actions">
+      <button type="submit">{{ t("apply") }}</button>
+      <a href="/raw-items?lang={{ lang }}">{{ t("reset") }}</a>
+    </div>
+  </form>
+  <table>
+    <thead><tr><th>ID</th><th>{{ t("source") }}</th><th>{{ t("title") }}</th><th>{{ t("entities") }}</th><th>{{ t("status") }}</th><th>{{ t("collected") }}</th></tr></thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td><a href="/raw-items/{{ item.id }}?lang={{ lang }}">{{ item.id }}</a></td>
+        <td>{{ item.source }}</td>
+        <td>
+          <a href="/raw-items/{{ item.id }}?lang={{ lang }}">{{ item.title or item.source_id }}</a>
+          {% if item.url %}
+          <div><a class="muted" href="{{ item.url }}" target="_blank" rel="noreferrer">{{ t("open_source") }}</a></div>
+          {% endif %}
+        </td>
+        <td>{{ item.matched_entities or "-" }}</td>
+        <td><span class="status {{ item.processing_status }}">{{ ts(item.processing_status) }}</span></td>
+        <td><time class="timestamp" title="{{ fmt_dt_title(item.collected_at) }}">{{ fmt_dt(item.collected_at) }}</time></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
